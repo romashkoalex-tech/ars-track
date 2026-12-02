@@ -2,9 +2,11 @@
 
 **AR:S_Track 2027** is a local VFX application for camera tracking, scene reconstruction, and compositing. Import a shot, solve the camera, reconstruct the scene, and export mattes, geometry, or render passes from one node graph.
 
-[Download AR:S_Track 2027 for Windows x64](https://github.com/romashkoalex-tech/ars-track/releases/tag/v2027)
+[Download the AR:S_Track 2027 public preview for Windows x64](https://github.com/romashkoalex-tech/ars-track/releases/tag/v2027)
 
 Save the setup EXE and every companion BIN from the release in the same folder. Keep their original names and run the EXE.
+
+Development continues based on public testing. For a bug report, include your Windows version, GPU and driver, steps to reproduce, and what you expected to happen. [Report a problem or share feedback](https://github.com/romashkoalex-tech/ars-track/issues)
 
 ![AR:S_Track in English with the plate and point cloud side by side in Shot + 3D](docs/guide/images/en/workspace.jpg)
 
