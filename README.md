@@ -1,65 +1,65 @@
 # AR:S_Track
 
-**AR:S_Track 2.4.2** — локальный нодовый инструмент для трекинга 3D-камеры, реконструкции сцены и подготовки VFX-проходов. Импортируйте шот, решите камеру, постройте сплаты или меш и экспортируйте результат из одного графа.
+**AR:S_Track 2.4.2** is a local VFX application for camera tracking, scene reconstruction, and compositing. Import a shot, solve the camera, reconstruct the scene, and export mattes, geometry, or render passes from one node graph.
 
-![Граф нод AR:S_Track и вьюпорты «Шот + 3D» на синтетической сцене](docs/images/shot-3d.png)
+![AR:S_Track in English with the plate and point cloud side by side in Shot + 3D](docs/guide/images/en/workspace.jpg)
 
-*Режим «Шот + 3D» в рабочей 2.4.2. Кадр, точки и позы камеры получены на синтетической сцене для документации.*
+*Shot + 3D displays the plate and point cloud above the node graph. The footage, points, and camera poses come from the synthetic Calibration Studio shot.*
 
-## Возможности
+## Features
 
-| Задача | Что есть в 2.4.2 |
+| Workflow | What you can do |
 | --- | --- |
-| **Камера и оптика** | COLMAP, маски трекинга, восстановление пропущенных поз, контроль ошибки по кадрам, коррекция дисторсии и уточнение поз по сплатам. |
-| **Планарный трекинг** | Выбор и правка четырёх точек во вьюпорте, наложение картинки или видео, тестовая сетка, Crop и Resize. |
-| **Матте** | SAM 2.1, SAM 3.1 и Robust Video Matting MobileNetV3. Ручные точки, штрихи, кисть, доводка и комбинация масок. |
-| **Реконструкция** | 3DGS и 2DGS, автоматический выбор движка, исключение неба, отдельная нода для меша. Очистка фрагментов, PLY и текстурированный OBJ. |
-| **VFX-проходы** | Просмотр Z и альфы. OpenEXR с RGB, A, Z, покрытием, нормалями и 3D-позициями. Матте в PNG 16 бит, STMap, экспорт камеры и геометрии. |
-| **Рабочая область** | Режимы 2D, 3D и «Шот + 3D» с синхронным показом кадра и сцены. Горизонтальный и вертикальный граф, мини-превью, прокси и кэш расчётов по нодам. |
+| **Camera and lens** | Solve with COLMAP, mask moving objects, recover short gaps in camera poses, and review per-frame reprojection error. Correct lens distortion and refine poses using splats. |
+| **Planar tracking** | Pick and edit four corners in the viewer, attach a still or video, and check alignment with a checkerboard. Prepare the insert with Crop and Resize. |
+| **Matting** | Use SAM 2.1, SAM 3.1, or Robust Video Matting MobileNetV3. Edit and combine mattes with point and stroke prompts, brush tools, and edge refinement. |
+| **Scene reconstruction** | Train 3DGS or 2DGS with automatic backend selection and sky masking. Reconstruct a mesh in its own node, remove stray fragments, and export PLY or textured OBJ. |
+| **VFX passes and export** | Preview Z and alpha. Export OpenEXR with RGB, A, Z, coverage, normals, 3D positions, and optional feature channels. Export 16-bit PNG mattes, STMaps, cameras, and geometry. |
+| **Workspace** | Review the frame and scene together in Shot + 3D, or work in a dedicated viewer. Choose a horizontal or vertical node graph with thumbnails, proxies, and cached node results. |
 
 ```mermaid
 flowchart LR
-    Plate[Футаж] --> Camera[Рассчитать камеру]
-    Plate --> Matte[Матте]
-    Matte --> Mask[Маска трекинга]
+    Plate["Footage"] --> Camera["Solve camera"]
+    Plate --> Matte["Object matte"]
+    Matte --> Mask["Tracking mask"]
     Mask --> Camera
-    Camera --> Splats[Построить сплат-сцену]
-    Camera --> CamExport[Экспорт камеры]
-    Splats --> Mesh[Реконструировать меш]
-    Splats --> Passes[Экспорт VFX-проходов]
+    Camera --> Splats["Build splat scene"]
+    Camera --> CamExport["Camera export"]
+    Splats --> Mesh["Reconstruct Mesh"]
+    Splats --> Passes["Export Splat VFX Passes"]
     Camera --> Passes
 ```
 
-![Просмотр альфа-маски и отдельная ветка матте в AR:S_Track](docs/images/matte.png)
+![Object matte in the English interface, with point prompts and alpha thumbnails in the graph](docs/guide/images/en/matte.jpg)
 
-*Подсказки во вьюпорте и наложение эталонной маски синтетического объекта.*
+*Object matte shows foreground and background prompts over a reference mask from the synthetic shot.*
 
-## Запуск из исходников
+## Run from source
 
-Для рабочей версии используйте Windows x64. `Setup.ps1` готовит локальное окружение с Python 3.12, COLMAP, FFmpeg и доступными движками реконструкции.
+Run the following commands on Windows x64. `Setup.ps1` prepares a local environment with Python 3.12, COLMAP, FFmpeg, and the available reconstruction backends.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Setup.ps1
 & '.\Start ARS_Track.cmd'
 ```
 
-Откройте футаж через **Файл → Импортировать видео…**, добавьте ноду клавишей `Tab` и соедините совместимые порты. Запустите расчёт из инспектора. Двойной щелчок показывает результат ноды, а **Показать выход** выбирает нужный порт.
+To switch the interface to English, use **Settings → Language → English**. Open a clip with **File → Import video…**, press `Tab` in the graph to add a node, and connect compatible ports. Click **Run node** in the properties panel. Double-click a node to display its result in the viewer, or use **Show output** to choose a port.
 
-### Движки сплатов
+### Splat backends
 
-| Движок | Аппаратный бэкенд | Представление |
+| Backend | GPU API | Representation |
 | --- | --- | --- |
-| gsplat | CUDA на NVIDIA | 3DGS и 2DGS |
-| Spirula | Vulkan | 3DGS и 2DGS |
+| gsplat | NVIDIA CUDA | 3DGS and 2DGS |
+| Spirula | Vulkan | 3DGS and 2DGS |
 | Brush | wgpu | 3DGS |
 
-Режим **Авто** проверяет gsplat, затем Spirula. Brush доступен как резерв для 3DGS. Для установки без CUDA используйте `Setup.ps1 -WithoutGsplat`. Инструкции для RTX 50 и ручного выбора адаптера есть в руководстве. [Настройка движков](docs/workflow.md#запуск)
+**Auto** tries gsplat, then Spirula, with Brush as a fallback for 3DGS. To install the Vulkan and wgpu backends without gsplat, run `Setup.ps1 -WithoutGsplat`. You can select a Vulkan adapter by setting `SPIRULA_DEVICE` to part of its name. [Backend setup and RTX 50 options (Russian)](docs/workflow.md#запуск)
 
-Дополнительные локальные модели подключаются скриптами [Setup-Passes.ps1](Setup-Passes.ps1), [Setup-RVM.ps1](Setup-RVM.ps1), [Setup-SAM31.ps1](Setup-SAM31.ps1) и [Setup-Sky.ps1](Setup-Sky.ps1). Для SAM 3.1 нужен доступ к весам Meta. [Сторонние компоненты](THIRD_PARTY.md)
+Install optional model support for depth and matte tools, RVM, SAM 3.1, or sky exclusion using the corresponding script. SAM 3.1 requires access to Meta's model weights. [Setup-Passes.ps1](Setup-Passes.ps1) · [Setup-RVM.ps1](Setup-RVM.ps1) · [Setup-SAM31.ps1](Setup-SAM31.ps1) · [Setup-Sky.ps1](Setup-Sky.ps1)
 
-## Документация и сборка
+## Documentation and packaging
 
-- [Руководство по графу и экспорту](docs/workflow.md) · [PDF на русском](output/pdf/ARS_Track_2.4.2_User_Guide_RU.pdf) · [English PDF](output/pdf/ARS_Track_2.4.2_User_Guide_EN.pdf)
-- [Редактор интерфейса для разработки](tools/README.md)
-- Для переносимой Windows-сборки используйте `packaging/build_portable.py` после установки окружения. Для установщика используйте `packaging/build_installer.py` с Inno Setup. Упаковка собирает ускоренный PNG-обработчик с помощью Cargo для Windows x64. [Упаковка](packaging/build_portable.py)
-- Репозиторий запускает [проверки исходников](.github/workflows/checks.yml) на Python 3.12. Тесты графа, камеры, планарного трекинга, глубины и обработки меша можно запускать без видеокарты и модельных весов.
+- The user guide covers node settings, viewer controls, and export workflows. Press `F1` in the English interface to open the English edition. [English user guide (PDF)](output/pdf/ARS_Track_2.4.2_User_Guide_EN.pdf) · [Russian user guide (PDF)](output/pdf/ARS_Track_2.4.2_User_Guide_RU.pdf)
+- With the environment set up, use `packaging/build_portable.py` to build a portable Windows package or `packaging/build_installer.py` with Inno Setup to build an installer. Packaging uses Cargo to build the optimized RGB PNG worker for Windows x64. [Portable build](packaging/build_portable.py) · [Installer build](packaging/build_installer.py)
+- GitHub Actions runs the graph, camera, planar tracking, depth, and mesh tests on Python 3.12 without a GPU or model weights. [Source checks](.github/workflows/checks.yml)
+- [Interface profile editor (Russian)](tools/README.md) · [Third-party notices (Russian)](THIRD_PARTY.md)
