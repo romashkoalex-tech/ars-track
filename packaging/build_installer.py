@@ -28,6 +28,16 @@ def compile_installer(payload, compiler, destination):
             raise RuntimeError("Inno Setup did not produce the installer and its data volumes.")
         checksums = [f"{sha256(path)}  {path.name}" for path in (installer, *volumes)]
         (release / "SHA256SUMS.txt").write_text("\n".join(checksums) + "\n", encoding="ascii")
+        (release / "INSTALL.txt").write_text(
+            f"AR:S_Track {VERSION} for Windows x64\n\n"
+            f"Download {installer.name} and all of its .bin files to one folder.\n"
+            f"Leave the file names as published, then run {installer.name}.\n\n"
+            "Setup installs for the current Windows user and adds ARS Track to the Start menu.\n"
+            "To open a previous project, keep its media and working files together and open project.json.\n"
+            "Select Settings > Language > English to switch the application interface.\n"
+            "To verify the download, compare the installer and volume hashes with SHA256SUMS.txt.\n",
+            encoding="utf-8",
+        )
         (release / "УСТАНОВКА.txt").write_text(
             f"AR:S_Track {VERSION} для Windows x64\n\n"
             f"Перенесите всю папку на другой компьютер и запустите {installer.name}.\n"

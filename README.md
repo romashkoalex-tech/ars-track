@@ -1,6 +1,10 @@
 # AR:S_Track
 
-**AR:S_Track 2.4.2** is a local VFX application for camera tracking, scene reconstruction, and compositing. Import a shot, solve the camera, reconstruct the scene, and export mattes, geometry, or render passes from one node graph.
+**AR:S_Track 2027** is a local VFX application for camera tracking, scene reconstruction, and compositing. Import a shot, solve the camera, reconstruct the scene, and export mattes, geometry, or render passes from one node graph.
+
+[Download AR:S_Track 2027 for Windows x64](https://github.com/romashkoalex-tech/ars-track/releases/tag/v2027)
+
+Save the setup EXE and every companion BIN from the release in the same folder. Keep their original names and run the EXE.
 
 ![AR:S_Track in English with the plate and point cloud side by side in Shot + 3D](docs/guide/images/en/workspace.jpg)
 
@@ -59,7 +63,7 @@ Install optional model support for depth and matte tools, RVM, SAM 3.1, or sky e
 
 ## Documentation and packaging
 
-- The user guide covers node settings, viewer controls, and export workflows. Press `F1` in the English interface to open the English edition. [English user guide (PDF)](output/pdf/ARS_Track_2.4.2_User_Guide_EN.pdf) · [Russian user guide (PDF)](output/pdf/ARS_Track_2.4.2_User_Guide_RU.pdf)
+- The user guide covers node settings, viewer controls, and export workflows. Press `F1` in the English interface to open the English edition. [English user guide (PDF)](output/pdf/ARS_Track_2027_User_Guide_EN.pdf) · [Russian user guide (PDF)](output/pdf/ARS_Track_2027_User_Guide_RU.pdf)
 - With the environment set up, use `packaging/build_portable.py` to build a portable Windows package or `packaging/build_installer.py` with Inno Setup to build an installer. Packaging uses Cargo to build the optimized RGB PNG worker for Windows x64. [Portable build](packaging/build_portable.py) · [Installer build](packaging/build_installer.py)
 - GitHub Actions runs the graph, camera, planar tracking, depth, and mesh tests on Python 3.12 without a GPU or model weights. [Source checks](.github/workflows/checks.yml)
 - [Interface profile editor (Russian)](tools/README.md) · [Third-party notices (Russian)](THIRD_PARTY.md)

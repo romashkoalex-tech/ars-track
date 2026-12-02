@@ -2,6 +2,8 @@
 AppId=ARS_Track.Windows.x64
 AppName=AR:S_Track
 AppVersion={#BuildVersion}
+VersionInfoVersion={#BuildVersion}
+VersionInfoProductTextVersion={#BuildVersion}
 AppPublisher=_flatline_
 DefaultDirName={localappdata}\Programs\ARS_Track
 DisableDirPage=no

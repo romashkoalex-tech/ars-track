@@ -21,6 +21,7 @@ class LiveUiProfile(QObject):
     def __init__(self, parent=None, *, path=None):
         super().__init__(parent)
         self.path = live_profile_path() if path is None else Path(path)
+        self._legacy_path = self.path.with_name("ui-profile-2.4.2.json") if path is None else None
         self._revision = object()
         self._timer = QTimer(self, interval=250)
         self._timer.timeout.connect(self._check)
@@ -29,18 +30,21 @@ class LiveUiProfile(QObject):
 
     def _check(self):
         try:
-            info = self.path.stat()
+            path = self.path
+            if self._legacy_path is not None and not path.exists():
+                path = self._legacy_path
+            info = path.stat()
         except FileNotFoundError:
             revision = None
         except OSError:
             return
         else:
-            revision = info.st_mtime_ns, info.st_size, info.st_ino
+            revision = path, info.st_mtime_ns, info.st_size, info.st_ino
         if revision == self._revision:
             return
 
         try:
-            profile = None if revision is None else read_profile(self.path)
+            profile = None if revision is None else read_profile(path)
             if profile is not None:
                 validate_profile(profile)
         except OSError:

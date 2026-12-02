@@ -18,8 +18,8 @@
 /output/*
 !/output/pdf/
 /output/pdf/*
-!/output/pdf/ARS_Track_2.4.2_User_Guide_EN.pdf
-!/output/pdf/ARS_Track_2.4.2_User_Guide_RU.pdf
+!/output/pdf/ARS_Track_2027_User_Guide_EN.pdf
+!/output/pdf/ARS_Track_2027_User_Guide_RU.pdf
 
 # Sources required to build the RGB PNG worker for the Python installer.
 /rust-app/*

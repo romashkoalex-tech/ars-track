@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-__version__ = "2.4.2"
+__version__ = "2027"
 GUIDE_VERSION = __version__
 APP_NAME = "AR:S_Track"
 APP_AUTHOR = "_flatline_"

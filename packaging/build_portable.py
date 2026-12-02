@@ -39,6 +39,12 @@ ASSETS = {
     "brush-app-v0.3.0.zip": (
         "https://github.com/ArthurBrussee/brush/releases/download/v0.3.0/brush-app-x86_64-pc-windows-msvc.zip",
         "b68e3e9cf052d51bf3ee30776fa5a364de7f2ba13b58443128ff797bb7bcfcd6"),
+    "spirula-2026.11.27-windows-vulkan-x86_64.zip": (
+        "https://github.com/harry7557558/spirula-studio/releases/download/v2026.11.27/spirula-2026.11.27-windows-vulkan-x86_64.zip",
+        "0b728d3dcb50a1f1569dd2b64d5de18ffcf3905932908d52a4b723cdd5b54236"),
+    "spirula-2026.11.27-LICENSE.txt": (
+        "https://raw.githubusercontent.com/harry7557558/spirula-studio/v2026.11.27/LICENSE",
+        "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"),
     "uv-0.13.9-win64.zip": (
         "https://github.com/astral-sh/uv/releases/download/0.13.9/uv-x86_64-pc-windows-msvc.zip",
         "edd61f7f5728a56cc62455386661860bdfc7bab65872f39b0c25bdcc1d8e1beb"),
@@ -375,8 +381,10 @@ def build(archive, assets, *, with_passes=False, with_rvm=False, with_blackwell_
                                             RUNTIME / f"{role}-venv" / "Lib/site-packages",
                                             [onnxruntime, "numpy==1.26.4", "opencv-python-headless==4.11.0.86"]))
 
-        print("Packing FFmpeg, COLMAP, Brush and uv", flush=True)
+        print("Packing FFmpeg, COLMAP, Spirula, Brush and uv", flush=True)
         copy_archive(bundle, assets["brush-app-v0.3.0.zip"], f"{runtime}/brush")
+        copy_archive(bundle, assets["spirula-2026.11.27-windows-vulkan-x86_64.zip"], f"{runtime}/spirula")
+        bundle.write(assets["spirula-2026.11.27-LICENSE.txt"], f"{runtime}/spirula/LICENSE.txt")
         copy_archive(bundle, assets["uv-0.13.9-win64.zip"], f"{runtime}/uv",
                      accept=lambda p: p.name in ("uv.exe", "LICENSE-APACHE", "LICENSE-MIT"))
         copy_archive(bundle, assets["ffmpeg-8.1.3-win64-lgpl-shared.zip"], f"{runtime}/ffmpeg",
@@ -388,7 +396,7 @@ def build(archive, assets, *, with_passes=False, with_rvm=False, with_blackwell_
         print("Packing portable Blender and app-local Visual C++ libraries", flush=True)
         copy_archive(bundle, blender_zip, f"{runtime}/blender", strip_root=True,
                      accept=lambda p: p.suffix.lower() != ".pdb")
-        crt_folders = ["app", "renderer", "gsplat", "brush", "colmap/bin"]
+        crt_folders = ["app", "renderer", "gsplat", "spirula", "brush", "colmap/bin"]
         if with_blackwell_gsplat:
             crt_folders.append("gsplat-blackwell")
         if with_passes:
@@ -420,6 +428,7 @@ def build(archive, assets, *, with_passes=False, with_rvm=False, with_blackwell_
             "https://github.com/isl-org/Open3D/releases/tag/v0.20.0",
             "Blender source: https://projects.blender.org/blender/blender/src/tag/v5.2.0",
             "FFmpeg source: https://github.com/FFmpeg/FFmpeg/commit/a8029b6528",
+            "Spirula source: https://github.com/harry7557558/spirula-studio/tree/v2026.11.27",
             "Rust RGB PNG encoder dependency licenses: .runtime/rgb-png/licenses/",
         ]
         if with_passes:
