@@ -1,0 +1,21 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "AR:S_Track — отладка",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "camtrack",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "subProcess": false,
+            "env": {
+                "PYTHONUTF8": "1"
+            },
+            "windows": {
+                "python": "${workspaceFolder}/.runtime/venv/Scripts/python.exe"
+            }
+        }
+    ]
+}

@@ -1,0 +1,898 @@
+{
+  "footage": {
+    "intro": [
+      "Даёт остальным нодам кадры открытого проекта с их разрешением, частотой и исходной нумерацией. При импорте приложение само создаёт эту ноду и показывает первый кадр.",
+      "Supplies the open project’s frames, resolution, frame rate and original frame numbering to the graph. Importing a clip creates this node and opens its first frame."
+    ],
+    "tips": [
+      [
+        "Для обработки фрагмента подключите «Диапазон кадров». Из одного выхода футажа можно одновременно вести ветки в расчёт камеры, матте и глубины.",
+        "Connect Frame range to work on part of a shot. One Footage output can feed camera tracking, matte and depth branches at the same time."
+      ]
+    ],
+    "params": {
+      "fps": [
+        "Задаёт частоту в диалоге следующего импорта, открытого кнопкой этой ноды. «Из файла» использует темп исходника. Выберите целевую частоту при импорте, если проект монтажа использует другую частоту. Для пересчёта уже декодированного шота с новым FPS импортируйте его в новый проект.",
+        "Sets the frame rate offered by the next import opened from this node. Use the source rate to preserve the clip’s timing, or choose a delivery rate if your edit requires it. Import the clip into a new project to decode an existing shot at a different rate."
+      ],
+      "legacy_optics": [
+        "Служебный флаг старых графов. При миграции он позволяет футажу использовать сохранённую камеру и рабочий диапазон прежнего проекта. В новой схеме задайте коррекцию оптики нодой «Убрать дисторсию».",
+        "Compatibility field for older graphs. During migration it lets Footage use the project’s saved camera and working range. In new graphs, use Undistort to set the lens correction explicitly."
+      ]
+    }
+  },
+  "project_camera": {
+    "intro": [
+      "Загружает прежнее решение камеры из файлов проекта и выдаёт его на пересечении с диапазоном входного футажа. При совпадении решения подхватывает сохранённые привязку сцены и примитивы.",
+      "Loads a previously saved project camera over the overlap with the input footage range. Matching saved alignment and primitives are carried into the branch."
+    ],
+    "tips": [
+      [
+        "Используйте при переносе шота из прежней версии. Для проверки сохранённой и заново рассчитанной траекторий подайте тот же футаж во вторую ветку с нодой «Рассчитать камеру».",
+        "Use this to bring an older shot into the graph. To compare the saved and newly solved paths, feed the same footage to a second branch with Solve camera."
+      ]
+    ],
+    "params": {
+      "profile": [
+        "«Авто» сначала ищет результат профиля, сохранённого в рабочем пространстве проекта, затем проверяет второй профиль. Выберите конкретный профиль, если нужны определённые позы. Для него должен существовать файл решения, а с диапазоном футажа должны совпадать хотя бы два кадра.",
+        "Auto first checks the profile saved in the project workspace, then tries the other profile. Choose a specific profile when you need its poses. Its solution file must exist and overlap the input footage by at least two frames."
+      ]
+    }
+  },
+  "splat_source": {
+    "intro": [
+      "Открывает внешний Gaussian PLY и передаёт его как сплат-сцену. У файла своя система координат. Путь к сцене записывается в параметры ноды.",
+      "Opens an external Gaussian PLY as a splat scene in its native coordinate system. The node stores a reference to the file."
+    ],
+    "tips": [
+      [
+        "Для осмотра сцены закрепите выход в превью и выберите 3D. Для уточнения поз внешний PLY должен находиться в той же системе координат, что и подключённая камера.",
+        "Pin the output and choose 3D to inspect the scene. For pose refinement, an external PLY must already share the camera’s coordinate system."
+      ]
+    ],
+    "params": {
+      "file": [
+        "Нажмите «Обзор» и выберите файл сплатов .ply. Для переноса проекта сначала положите PLY внутрь папки проекта и выберите его там. Для такого файла сохраняется относительный путь.",
+        "Use Browse to select a Gaussian splat .ply. For a portable project, place the PLY inside the project folder before selecting it. A file selected there is referenced by a relative path."
+      ]
+    }
+  },
+  "project_splats": {
+    "intro": [
+      "Считывает сплат-сцену, ранее сохранённую в этом проекте. Необязательный вход камеры связывает сцену с соответствующей веткой и позволяет проверить совместимость сохранённого решения.",
+      "Reads a splat scene previously saved with this project. An optional camera associates the scene with a particular branch and allows the saved solution identity to be checked."
+    ],
+    "tips": [
+      [
+        "Если граф сообщает, что сплаты обучены для другого решения, подключите их исходную камеру либо постройте новую сцену от текущей камеры.",
+        "If the graph reports that the splats belong to another solve, reconnect their original camera or train a new scene from the current camera."
+      ]
+    ],
+    "params": {
+      "profile": [
+        "Без подключённой камеры «Авто» начинает с профиля рабочего пространства и при отсутствии PLY ищет второй. Выберите полный или предварительный профиль для конкретной сохранённой сцены. Подключённая камера задаёт свой профиль, если он записан в её решении.",
+        "With the camera input empty, Auto tries the workspace profile and then the other profile if no PLY is found. Select full or preview to request a specific saved scene. A connected camera supplies its own profile when its solution records one."
+      ]
+    }
+  },
+  "clip_range": {
+    "intro": [
+      "Ограничивает вычисление и запись последующих нод выбранным фрагментом. Обе границы входят в диапазон. Номера на таймлайне относятся ко всему проекту.",
+      "Limits downstream computation and writing to a section of the input clip. Both endpoints are included and retain their positions on the full project timeline."
+    ],
+    "tips": [
+      [
+        "Чтобы проверить маску на кадрах 101–160, поставьте эту ноду перед матте и введите 101 и 160. Получится 60 кадров. При вложенных диапазонах обе границы должны лежать внутри входного отрезка.",
+        "To test a matte on frames 101–160, insert this node before the matte and enter 101 and 160. The result contains 60 frames. For nested ranges, both bounds must lie within the incoming segment."
+      ]
+    ],
+    "params": {
+      "first": [
+        "Введите номер первого включённого кадра в нумерации шота с единицы. Чтобы начать после склейки, поставьте первый кадр нового плана. Диапазон должен содержать хотя бы два кадра.",
+        "Enter the first included frame using the shot’s one-based numbering. To start after a cut, use the first frame of the new shot. The range must contain at least two frames."
+      ],
+      "last": [
+        "Введите номер последнего включённого кадра. Значение «До конца входного диапазона» сохраняет правую границу входной ветки и подхватит её дальнейшие изменения.",
+        "Enter the last included frame. Choose the end-of-input option to inherit the incoming branch’s end and follow later changes to it."
+      ]
+    }
+  },
+  "tracking_mask": {
+    "intro": [
+      "Собирает маску исключений для поиска точек камеры. Чёрные пиксели запрещают поиск, белые оставляют участок доступным. Можно совместить нарисованные области, альфу объекта и исключённые наблюдения треков.",
+      "Builds an exclusion mask for camera feature detection. Black pixels exclude an area and white pixels allow detection. The node can combine paint, an object matte and rejected track observations."
+    ],
+    "tips": [
+      [
+        "Для движущейся машины подайте «Матте объекта» на вход альфы и оригинальный футаж на вход изображения. Альфа от 0,5 включительно исключается. Выход маски подключите к соответствующему входу «Рассчитать камеру».",
+        "For a moving car, connect Object matte to the alpha input and original footage to the image input. Alpha values of 0.5 or higher are excluded. Connect the mask output to Solve camera."
+      ],
+      [
+        "Для исключения конкретного восстановленного трека подайте сохранённую камеру на вход маски. Результат маски направьте в следующую ноду расчёта камеры. Такая последовательность даёт две отдельные попытки расчёта.",
+        "To reject an existing reconstructed track, feed its solved camera into the mask. Send the mask to a second Solve camera node. This gives you separate original and revised solves."
+      ]
+    ],
+    "params": {
+      "source": [
+        "Данные этой ноды открывают её собственную кисть и список исключений. Сохранённые данные проекта читают прежние маски и исключения этого шота. Для независимых вариантов маски работайте в отдельных нодах с собственными данными.",
+        "Choose node-owned data to paint and reject tracks in this node. Choose saved project data to read the shot’s earlier masks and exclusions. Use separate nodes with their own data to compare mask versions."
+      ]
+    }
+  },
+  "tracks": {
+    "intro": [
+      "Передаёт измеренные координаты ручных 2D-треков в пределах входного диапазона. Сэмплы содержат координаты в пикселях и признак ручной или автоматически прослеженной позиции.",
+      "Outputs measured manual-track positions within the input range. Each sample stores pixel coordinates and whether its position was placed manually or tracked automatically."
+    ],
+    "tips": [
+      [
+        "Для 3D-ориентира отметьте трек как неподвижную точку сцены, исправьте срывы и подключите его к «Пространственным точкам» вместе с решённой камерой.",
+        "For a 3D landmark, mark the track as a static scene point, correct tracking slips and connect it to 3D landmarks together with a solved camera."
+      ],
+      [
+        "Для движущегося объекта оставьте обычный 2D-трек и направьте выход в «Экспорт треков CSV». Такой трек подходит для передачи экранного движения в композитинг.",
+        "For a moving subject, keep an ordinary 2D track and route the output to Export tracks to CSV to transfer the screen motion into compositing."
+      ]
+    ],
+    "params": {
+      "source": [
+        "Выберите данные этой ноды для создания точек, ручных ключей и трекинга по времени. Сохранённые данные проекта читают ранее созданные треки. В обоих случаях выход включает только измерения на кадрах входного диапазона.",
+        "Choose node-owned data to add points, hand-place keys and track over time. Saved project data reads existing tracks from the project. In either mode, the output contains only samples on frames in the input range."
+      ]
+    }
+  },
+  "solve_camera": {
+    "intro": [
+      "По исходному футажу COLMAP оценивает позы камеры, параметры объектива и разреженные 3D-точки. Маска исключает области из поиска. Подключённые статические ручные треки дополнительно проверяются для уточнения поз. При выборе ноды видны покрытие позами, ошибка P95 и пропуски.",
+      "COLMAP estimates camera poses, lens calibration and sparse 3D points from the original footage. A mask excludes parts of the image from feature detection. Connected static manual tracks are tested as additional constraints for pose refinement. Selecting the node shows pose coverage, P95 error and gaps."
+    ],
+    "tips": [
+      [
+        "Ограничьте тест одним непрерывным планом. Сначала проверьте быстрое превью, перейдите на кадр с наибольшей P95 и посмотрите, удерживаются ли точки на неподвижных деталях. P95 измеряется в пикселях исходника и показывает границу, ниже которой лежит около 95 % ошибок репроекции.",
+        "Start with one continuous shot. Run a fast preview, jump to the highest-P95 frame and inspect whether points stick to stationary detail. P95 is measured in source pixels and marks the level at or below about 95% of reprojection errors."
+      ],
+      [
+        "Чтобы сравнить настройки на сложном движении, запустите две ноды от одного диапазона с одной маской. Сопоставьте покрытие, ошибки и наложение 3D по одинаковым кадрам, затем рассчитайте весь шот выбранной конфигурацией.",
+        "To compare settings on difficult motion, run two solve nodes on the same range and mask. Compare pose coverage, errors and 3D overlays on matching frames before solving the full shot with the chosen settings."
+      ]
+    ],
+    "params": {
+      "profile": [
+        "Полный расчёт передаёт COLMAP все кадры входного диапазона. Быстрое превью строит карту по опорным кадрам и пытается восстановить промежуточные позы по оптическому потоку и найденным 3D-точкам. Выберите превью для подбора настроек, полный режим для тщательной проверки всего плана.",
+        "Full solve passes every input frame to COLMAP. Fast preview reconstructs keyframes and attempts to recover intermediate poses with optical flow and the reconstructed points. Use preview for setup and full solve for a detailed pass over the whole shot."
+      ],
+      "camera_model": [
+        "Начните с SIMPLE_RADIAL для обычного объектива с умеренной радиальной дисторсией. RADIAL добавляет второй радиальный коэффициент. SIMPLE_PINHOLE и PINHOLE моделируют перспективу без дисторсии, с одним или двумя фокусными соответственно. OPENCV добавляет радиальные и тангенциальные коэффициенты, FULL_OPENCV расширяет радиальную модель. Повышайте сложность, если ошибок у краёв кадра много и там есть надёжные треки.",
+        "Start with SIMPLE_RADIAL for a conventional lens with modest radial distortion. RADIAL adds a second radial term. SIMPLE_PINHOLE and PINHOLE model distortion-free perspective with one or two focal lengths respectively. OPENCV adds radial and tangential terms, and FULL_OPENCV expands the radial model. Increase complexity when errors persist near the image edges and reliable tracks cover that area."
+      ],
+      "focal": [
+        "Ноль включает оценку фокусного по изображению. Положительное значение фиксирует фокусное в пикселях кадра для расчёта. При известной оптике оцените его как ширина кадра в пикселях × фокусное в мм / ширина активной области сенсора в мм. Учитывайте кроп исходника.",
+        "Zero lets the solver estimate focal length. A positive value fixes it in image pixels during solving. With known optics, estimate it as frame width in pixels × focal length in mm / active sensor width in mm. Account for cropping."
+      ],
+      "feature_size": [
+        "Ограничивает длинную сторону изображения при поиске признаков. На черновике уменьшите её для ускорения. Увеличьте, если на мелких неподвижных деталях мало устойчивых точек. В полном расчёте «Исходный размер» использует разрешение кадра, в превью действует также предел выбранного пресета. Экспорт сохраняет исходное разрешение.",
+        "Caps the long side used for feature detection. Lower it for a quick test or raise it when fine static details yield few stable points. Source size uses the original frame in full solve. Preview also applies its preset’s size cap. Export uses the source resolution."
+      ],
+      "quality": [
+        "У пяти пресетов растут целевая частота ключей и предел длинной стороны для SIFT. Черновой даёт 3 ключа/с и 960 px, быстрый 5 и 1280, сбалансированный 8 и 1600, детальный 12 и 1920, повышенная детализация 18 и 2560. Вместе с ними растут бюджет признаков и размер кадров оптического потока. Фактический шаг зависит от длительности и FPS. При срывах между ключами попробуйте следующий пресет.",
+        "The five presets increase target keyframes per second and the maximum SIFT image dimension. Draft uses 3 keys/s and 960 px, Fast 5 and 1280, Balanced 8 and 1600, Detailed 12 and 1920, and High detail 18 and 2560. Feature budgets and optical-flow image sizes also increase. Actual spacing depends on frame rate and shot length. Try the next preset if tracking slips between keyframes."
+      ],
+      "gpu": [
+        "Использует GPU для извлечения и сопоставления признаков COLMAP. При проблемах с этими этапами можно снять флажок и проверить CPU на том же отрезке. Для поддерживаемых ошибок GPU приложение также пробует повтор на CPU.",
+        "Uses the GPU for COLMAP feature extraction and matching. If those stages fail, switch the option off to test the CPU on the same section. The application also retries supported GPU-stage failures on the CPU."
+      ],
+      "advanced": [
+        "Открывает ручные ограничения в обоих режимах расчёта. Пока флажок выключен, учитываются настройки профиля. Включите его и меняйте по одному полю. Нулевые числовые значения сохраняют автоматическое поведение соответствующего параметра.",
+        "Enables manual overrides in both solve modes. With the box cleared, the profile supplies the tracking settings. Enable it and vary one control at a time. A numeric value of zero retains the automatic behaviour for that field."
+      ],
+      "max_features": [
+        "Ограничивает количество SIFT-признаков на одном кадре. При автоматическом выборе полный режим использует 8192 в комплектной версии COLMAP, а пресеты превью — от 1600 до 6400. Увеличьте бюджет при наличии мелкой фактуры, если полезные точки сосредоточены только в части кадра. Снижение экономит время и память. Число итоговых 3D-точек зависит от подтверждённых совпадений в нескольких ракурсах.",
+        "Limits SIFT features per processed frame. On Auto, full solve uses the bundled COLMAP default of 8192 and preview presets use 1600 to 6400. Raise the budget when fine texture is available but useful detections cluster in part of the frame. Lower values save time and memory. The final 3D point count depends on confirmed matches across views."
+      ],
+      "max_matches": [
+        "Ограничивает число совпадений для одной пары кадров. Автоматический предел комплектной версии в полном режиме равен 32768, в пресетах превью — от 4096 до 6400. Поднимайте вместе с бюджетом SIFT, если на фактурном участке много надёжных признаков, но мало связей между кадрами. Уменьшите для экономии памяти на GPU.",
+        "Caps feature matches for one image pair. The automatic limit in the bundled full solver is 32768. Preview presets use 4096 to 6400. Raise it alongside the SIFT budget when textured frames contain many reliable features but too few inter-frame links. Lower it to reduce GPU memory use."
+      ],
+      "match_overlap": [
+        "Задаёт ширину окна последовательного сопоставления. Полный режим по умолчанию использует окно 14 кадров шота, превью — 10–18 ключевых кадров в зависимости от пресета. На коротком отрезке окно ограничено числом доступных кадров. Большее окно даёт больше пар с более длинной базой и требует времени. Для быстрого прохода с хорошим перекрытием можно сузить окно.",
+        "Sets the sequential matching neighbourhood. Full solve defaults to a window of 14 shot frames. Preview uses 10–18 keyframes depending on the preset. Short shots limit the window to the available neighbouring frames. A larger window tests more pairs and wider baselines at a time cost. Narrow it for a faster pass on footage with good overlap."
+      ],
+      "sift_peak_threshold": [
+        "Задаёт порог контраста детектора. Автоматическое значение комплектного COLMAP близко к 0,00667. Снизьте положительное значение, если признаки теряются на малоконтрастной неподвижной поверхности. Поднимите, если среди точек много шума и слабых нестабильных деталей. Оцените результат на нескольких кадрах.",
+        "Sets the detector’s contrast threshold. The bundled COLMAP default is approximately 0.00667. Lower a positive threshold to admit features on a low-contrast static surface. Raise it when noise and weak, unstable detail dominate. Inspect detections on several frames."
+      ],
+      "sift_match_ratio": [
+        "Сравнивает расстояния до лучшего и второго по сходству дескриптора. Автоматическое значение комплектного COLMAP равно 0,8. Чем ниже положительное значение, тем строже фильтр неоднозначных пар. Уменьшите его для повторяющегося узора, увеличьте умеренно, если после сопоставления почти нет связей. После изменения сравните ошибки и покрытие.",
+        "Compares distances to the best and second-best descriptor matches. The bundled COLMAP default is 0.8. A smaller positive threshold rejects more ambiguous pairs. Lower it for repeating patterns, or cautiously raise it when very few links survive matching. Compare errors and coverage afterwards."
+      ],
+      "guided_matching": [
+        "Включает геометрически направленное сопоставление COLMAP. Проверяйте его на шоте, где первичные совпадения уже описывают движение камеры, но связи остаются редкими. Дополнительный поиск может повысить плотность связей и увеличить время расчёта.",
+        "Enables COLMAP geometry-guided matching. Try it when initial matches already describe the camera motion but inter-frame links are sparse. Extra matching can increase link density and processing time."
+      ],
+      "interpolate_gap": [
+        "Максимальная длина короткого пропуска внутри одной непрерывной части траектории, который можно восстановить по соседним позам. Ноль отключает интерполяцию.",
+        "Maximum gap length to fill between neighboring poses within a continuous segment of the track. Zero disables interpolation."
+      ]
+    }
+  },
+  "align_scene": {
+    "intro": [
+      "Задаёт для ветки камеры начало, ориентацию осей и, при наличии известного расстояния, метрический масштаб. Этот выбор используют последующие ноды геометрии, камеры и калибровки глубины.",
+      "Defines the branch’s origin, axis orientation and, when a distance is known, metric scale. Downstream geometry, camera exports and depth calibration use this alignment."
+    ],
+    "tips": [
+      [
+        "Выберите различимые неподвижные точки основания и направления, затем задайте длину измеренного отрезка вместе с единицей. В 3D проверьте положение начала и направление осей, а в экспорте — размер знакомого предмета.",
+        "Pick recognisable static points for the origin and directions, then enter the length and unit of a measured segment. Check the origin and axes in 3D and the size of a familiar object in the export."
+      ],
+      [
+        "Чтобы метры использовались при оценке Z, подайте выход привязки на вход камеры ноды «Карта глубины». Для изменения только горизонта достаточно ориентации осей.",
+        "For depth in estimated metres, connect the aligned camera to the camera input of Depth map. To adjust only the horizon, specify the axis orientation."
+      ]
+    ],
+    "params": {}
+  },
+  "primitives": {
+    "intro": [
+      "Добавляет к выходу камеры тестовую геометрию, созданную в панели ноды. Доступны куб, сфера, цилиндр, конус и плоскость. Геометрия служит для проверки положения объектов и передачи в 3D-приложение.",
+      "Attaches the proxy geometry created in this node’s panel to its camera output. Shapes include cube, sphere, cylinder, cone and plane. Use them to check placement and transfer simple geometry to a 3D application."
+    ],
+    "tips": [
+      [
+        "Подключите камеру после привязки сцены. Поставьте плоскость на пол или куб на устойчивую точку и просмотрите начало, середину и конец шота в режиме «Шот + 3D». Если объект скользит, проверьте выбранную глубину и решение камеры.",
+        "Connect the camera after Scene alignment. Place a plane on the floor or a cube at a stable point, then inspect the start, middle and end in Shot + 3D. If it slides, check its placement in depth and the camera solve."
+      ],
+      [
+        "Для OBJ подключите именно выход этой ноды ко входу камеры «Экспорт геометрии». Ветвь, отходящая до размещения примитивов, содержит более раннее состояние камеры.",
+        "For OBJ output, connect this node’s output to the camera input of Export geometry. A branch taken before the primitives were placed carries the earlier camera state."
+      ]
+    ],
+    "params": {}
+  },
+  "landmarks": {
+    "intro": [
+      "Триангулирует статические ручные треки в 3D по их измерениям и позам камеры одного шота. Возвращает камеру с добавленными проверенными точками и их наблюдениями.",
+      "Triangulates static manual tracks in 3D from their measurements and the camera poses for the same shot. Outputs the camera with accepted points and their observations."
+    ],
+    "tips": [
+      [
+        "Каждой точке нужны минимум три измерения на кадрах с решённой камерой и заметный параллакс. Если трек почти лежит на одном луче из разных кадров, выберите более близкую деталь или увеличьте интервал с поступательным движением камеры.",
+        "Each point needs at least three observations on solved frames and useful parallax. If all views see it along nearly the same ray, choose a closer feature or extend its track over a camera translation."
+      ],
+      [
+        "Для вывода ориентиров в цветное облако подключите выход камеры к «Экспорт геометрии». Экранное движение тех же меток можно получить отдельно из ветки ручных треков через CSV.",
+        "To include the landmarks in a coloured cloud, send the camera output to Export geometry. For their screen motion, export CSV separately from the manual-tracks branch."
+      ]
+    ],
+    "params": {}
+  },
+  "build_splats": {
+    "intro": [
+      "Обучает Gaussian Splatting-сцену в Brush по футажу, решённым камерам и действующим маскам этой ветки. Выход содержит обученный PLY в координатах решения. Для обучения нужны хотя бы четыре кадра с позами и калибровкой, используется до 100 выбранных кадров.",
+      "Trains a Gaussian splat scene in Brush from the branch’s footage, solved cameras and effective masks. Outputs the trained PLY in the solve’s coordinates. Training requires at least four posed, calibrated frames and selects up to 100 frames."
+    ],
+    "tips": [
+      [
+        "Сначала осмотрите траекторию и устраните крупные пропуски. Обучите короткий вариант, откройте результат в 3D и сравните детали в ракурсах, близких к исходной камере.",
+        "Check the camera path and resolve major gaps first. Train a trial scene, open it in 3D and compare features from viewpoints close to the source camera."
+      ]
+    ],
+    "params": {
+      "steps": [
+        "Число итераций оптимизации Brush. Для проверки поз и масок поставьте небольшой бюджет. Добавляйте шаги, если общая форма уже правильна, но мелкие детали ещё расплывчаты. Сравнивайте при одинаковом разрешении обучения.",
+        "Number of Brush optimisation iterations. Use a small budget to test poses and masks. Increase it when the overall shape is plausible but details are still soft. Compare runs at the same training resolution."
+      ],
+      "limit": [
+        "Верхняя граница числа гауссиан в модели. Увеличение даёт больше элементов для сложных поверхностей и требует памяти. При нехватке ресурсов снизьте лимит и проверьте, какие детали потерялись. Фактическое число может быть меньше лимита.",
+        "Upper bound on the number of Gaussians. A higher cap provides more elements for complex surfaces and consumes memory. If resources are tight, lower the limit and inspect which details are lost. The trained count can be below the cap."
+      ],
+      "max_side": [
+        "Максимальная длина стороны изображения, подаваемого в обучение. 640 px ускоряет пробу, 960 px подходит для первого рабочего варианта, 1280 px сохраняет больше исходной фактуры и требует больше ресурсов. Исходные кадры проекта сохраняют свой размер.",
+        "Maximum image dimension fed to training. Use 640 px for a quick trial, 960 px as a starting point, or 1280 px to retain more source detail at greater cost. The project frames retain their original size."
+      ],
+      "engine": [
+        "Движок обучения. «Авто» проверяет gsplat на CUDA, затем Spirula на Vulkan, а для 3DGS также Brush.",
+        "Training backend. Auto checks gsplat on CUDA, then Spirula on Vulkan, and also Brush for 3DGS."
+      ],
+      "representation": [
+        "3DGS подходит для объёмного представления сцены. 2DGS использует плоские гауссианы для восстановления поверхности.",
+        "3DGS represents a scene with volumetric Gaussians. 2DGS uses flat Gaussians to recover surfaces."
+      ],
+      "preset": [
+        "Выберите быстрый предварительный расчёт, детальную реконструкцию или задайте шаги, размер и лимиты вручную.",
+        "Choose quick preview, detailed reconstruction or set the steps, resolution and limits by hand."
+      ],
+      "exclude_sky": [
+        "Исключает пиксели неба из обучающих кадров. Требуются отдельная установка и веса сегментации неба.",
+        "Excludes sky pixels from training views. Requires the optional sky segmentation installation and weights."
+      ],
+      "max_frames": [
+        "Ограничивает число кадров с решённой камерой, используемых для обучения.",
+        "Caps the number of views with solved poses used for training."
+      ]
+    }
+  },
+  "refine_camera": {
+    "intro": [
+      "Рендерит опорные виды сплат-сцены и проверяет поправки существующих поз по контрольным трекам. Выход содержит камеру с принятыми поправками. Проверка может оставить исходные позы, если поправки ухудшают репроекцию.",
+      "Renders reference views of the splat scene and checks proposed adjustments to existing camera poses against control tracks. Outputs a camera with accepted adjustments. Validation can retain the original poses when projected points would fit worse."
+    ],
+    "tips": [
+      [
+        "От одной решённой камеры проведите связь в «Построить сплат-сцену» и вторую в «Уточнить позы по сплатам». Подайте результат обучения на вход сплатов. Сравните исходную и уточнённую траектории на кадрах с заметным скольжением.",
+        "Feed the same solved camera into both Build splat scene and Refine poses using splats, then connect the trained scene to the splat input. Compare the original and refined paths on frames with visible sliding."
+      ],
+      [
+        "Проверяются уже решённые кадры с калибровкой и как минимум 15 наблюдениями. Чтобы восстановить позу на пропущенном кадре, вернитесь к ноде расчёта камеры и её входам.",
+        "Refinement considers already-solved frames with calibration and at least 15 observations. To recover a pose on an unsolved frame, revisit Solve camera and its inputs."
+      ]
+    ],
+    "params": {}
+  },
+  "undistort": {
+    "intro": [
+      "Закрепляет калибровку подключённой камеры за футажом того же шота. Следующие потребители получают изображение, матте и глубину в согласованных выправленных координатах, когда для кадра доступна калибровка.",
+      "Attaches the connected camera’s calibration to footage from the same shot. Downstream consumers can then produce images, mattes and depth in matching rectified coordinates wherever calibration is available."
+    ],
+    "tips": [
+      [
+        "Выведите футаж из этой ноды в обе ветки, если собираетесь объединять матте объекта с маской по глубине. Для файла уже выправленных кадров подключите сюда «Экспорт футажа».",
+        "Feed this footage output to both branches when combining an object matte with a depth mask. Connect Export footage here to write the corrected plates."
+      ],
+      [
+        "Для трекинга камеры и маски исключения на базе матте используйте ветку исходных кадров до коррекции. Так координаты признаков и маски совпадут с изображениями, которые читает COLMAP.",
+        "Feed the original plate branch into camera tracking and into mattes used as solver exclusions. The feature and exclusion coordinates will then match the images COLMAP reads."
+      ]
+    ],
+    "params": {}
+  },
+  "matte": {
+    "intro": [
+      "Выделяет выбранный объект моделью SAM 2.1 по положительным и отрицательным подсказкам. Результат для диапазона хранится в проекте. Выход передаёт исходную альфу объекта в координатах подключённого изображения.",
+      "Segments the selected object with SAM 2.1 using positive and negative prompts. A computed range is stored in the project. The output supplies the object’s base alpha in the connected image’s coordinate space."
+    ],
+    "tips": [
+      [
+        "Выберите кадр, на котором объект хорошо различим. Отметьте объект левой кнопкой, фон правой, проверьте превью кадра и рассчитайте диапазон. Чтобы включить второй фрагмент в готовую маску, нажмите «Добавить область», разметьте дополнение и проверьте объединение.",
+        "Pick a frame where the subject is distinct. Mark foreground with the left button and background with the right, preview that frame, then calculate the range. To add another piece to a completed matte, use Add region, mark the addition and check the union."
+      ],
+      [
+        "Для экспорта сохранённых правок кисти, уровней и стабилизации подключите «Доводку» непосредственно после объекта и включите применение его правок. Из выхода «Доводки» продолжите в комбинацию масок или PNG.",
+        "To include saved brush, level and stabilisation edits in an export, place Fine-tune directly after Object matte and enable its saved-edit option. Feed Fine-tune into Combine mattes or 16-bit PNG."
+      ]
+    ],
+    "params": {
+      "object_id": [
+        "Выберите нужный объект в списке. Для данных этой ноды список находится в панели объекта, для прежних данных — в свойствах источника. «Первый доступный объект» предпочитает рассчитанное матте, покрывающее диапазон. При нескольких объектах закрепите конкретное имя.",
+        "Select the subject in the object list. Node-owned objects are selected in the tool panel. Legacy objects are selected in the source properties. First available object prefers a calculated matte covering the range. Select a specific name when the shot contains several subjects."
+      ],
+      "source": [
+        "«Матте этой ноды» открывает её собственные подсказки и расчёт. «Матте из проекта» читает сохранённый результат выбранного объекта. Для самостоятельной разметки второй версии добавьте отдельную ноду со своим матте.",
+        "Choose node-owned matte data to edit this node’s prompts and calculate its result. Choose project mattes to read a previously stored take for the selected object. Use a separate node with its own data to draw a second version."
+      ],
+      "refine": [
+        "При расчёте матте этой ноды оценивает переходную альфу в окрестности границы по цветам изображения с помощью PyMatting. Попробуйте на волосах или мягком контровом крае. Сравните один кадр на чёрном и белом фоне перед расчётом всей последовательности.",
+        "When calculating this node’s matte, estimates the edge alpha from image colours with PyMatting. Try it on hair or a soft backlit edge. Compare a frame on black and white before processing the sequence."
+      ],
+      "edge_width": [
+        "Радиус полосы с каждой стороны контура для включённого уточнения по RGB, в пикселях исходника. Для жёсткой кромки начните с узкой полосы. На более широком размытии увеличивайте её понемногу. Ноль в панели означает автоматический выбор по размеру изображения.",
+        "Radius on either side of the contour when RGB refinement is enabled, in source pixels. Start narrow on a crisp edge and increase gradually for a wider blur. Zero in the tool selects a radius from the image size."
+      ]
+    }
+  },
+  "refine": {
+    "intro": [
+      "Обрабатывает альфу перед следующей операцией или экспортом. На выходе матте объекта умеет применить сохранённые правки выбранного объекта. На любой входной альфе можно дополнительно изменить положение и мягкость края.",
+      "Processes alpha before the next operation or export. On an object-matte stream it can apply that object’s saved edits. Any incoming alpha can receive an additional edge shift and feather."
+    ],
+    "tips": [
+      [
+        "Для удаления тонкого ореола попробуйте сдвиг −1 px, затем небольшое смягчение и проверьте край в масштабе 100 %. Сравните выход с исходной маской на контрастном фоне.",
+        "To trim a narrow halo, try a −1 px shift followed by a small feather. Inspect the edge at 100% and compare the result to the original against a contrasting background."
+      ],
+      [
+        "Если нужны кисть, уровни, стабилизация или вычитание другого объекта, ставьте доводку до математического объединения. После объединения нода работает уже с результирующей альфой.",
+        "When you need brush edits, levels, stabilisation or another object as a holdout, place Fine-tune before combining mattes. After a combine operation it processes the resulting alpha field."
+      ]
+    ],
+    "params": {
+      "shift": [
+        "Сдвигает границу в пикселях исходника. Положительное значение расширяет силуэт, отрицательное сужает. Начните с долей пикселя или 1 px и следите, сохраняются ли тонкие детали.",
+        "Offsets the edge in source pixels. Positive values expand the silhouette and negative values contract it. Start with a fraction of a pixel or 1 px and check thin features."
+      ],
+      "feather": [
+        "Размывает уже сдвинутый контур, создавая промежуточные значения альфы. Оставьте ноль для резкой границы. Увеличивайте, пока ширина перехода не совпадёт с оптической нерезкостью края в футаже.",
+        "Softens the shifted contour, creating intermediate alpha values. Leave at zero for a crisp boundary. Increase it until the transition matches the edge softness visible in the footage."
+      ],
+      "use_project_edits": [
+        "Применяет сохранённые объектные правки при чтении исходной маски объекта. В цепочке из нескольких доводок правки объекта учитываются один раз. Для сравнения с исходником проведите отдельную ветку от объекта и отключите применение правок в её первой доводке.",
+        "Includes saved object edits when reading the underlying object matte. In a chain of Fine-tune nodes those edits are applied once. To compare with the base matte, branch directly from the object and disable saved edits in that branch’s first Fine-tune node."
+      ]
+    }
+  },
+  "depth": {
+    "intro": [
+      "Video Depth Anything Small оценивает глубину по последовательности кадров. Выход даёт линейный Z вдоль оси камеры и область валидных пикселей. В превью ближнее светлее, дальнее темнее. Масштаб серого служит только для просмотра.",
+      "Video Depth Anything Small estimates depth from the frame sequence. The output provides linear camera-axis Z and valid-pixel coverage. Nearer surfaces look brighter in the preview. Its grey scale is a display mapping."
+    ],
+    "tips": [
+      [
+        "Без надёжной калибровки Z выражен в относительных единицах. Подайте камеру с хорошими 3D-наблюдениями для приведения глубины к единицам трекинга. Камера после привязки по известной длине позволяет получить оценку в метрах. Проверьте фактические единицы на выходе, поскольку при слабом соответствии применяется относительная шкала.",
+        "Without a reliable calibration, Z is relative. Supply a camera with good 3D observations to fit depth to tracking units. A camera aligned with a known distance allows estimated metres. Check the reported units, as a weak calibration falls back to a relative scale."
+      ],
+      [
+        "Чтобы отобрать план по расстоянию, подключите выход в «Диапазон Z». Для композитинга с непрерывной глубиной соедините его с «EXR глубины». При совмещении с выправленным изображением подайте на вход изображения тот же выправленный футаж.",
+        "For a distance selection, send the output to Z range. For continuous depth in compositing, connect Depth EXR. When compositing over a rectified plate, feed that same rectified footage into the image input."
+      ]
+    ],
+    "params": {}
+  },
+  "z_range": {
+    "intro": [
+      "Преобразует глубину Z в альфу. Валидные пиксели выбранного интервала получают значение 1, снаружи интервала — 0 или промежуточную альфу в переходной полосе. Пиксели вне покрытия глубины всегда получают 0.",
+      "Converts Z into alpha. Valid pixels inside the interval get 1. Outside it they get 0 or an intermediate value inside the transition zone. Pixels outside depth coverage always get 0."
+    ],
+    "tips": [
+      [
+        "Введите ближнюю и дальнюю границы или перетащите маркеры на шкале. Например, при глубине в оценочных метрах интервал 2–6 выделит эту часть сцены. Проверьте на соседних кадрах, остаётся ли объект внутри полосы.",
+        "Enter the near and far limits or drag the range handles. For a depth stream in estimated metres, an interval of 2–6 selects that part of the scene. Inspect neighbouring frames to see whether the subject stays within the interval."
+      ]
+    ],
+    "params": {
+      "near": [
+        "Задаёт ближайший включённый Z в единицах входной глубины. При подъёме этой границы из матте выходят более близкие объекты. Граница должна быть меньше дальней.",
+        "Sets the nearest included Z in the input depth units. Raising it removes nearer objects from the matte. Keep it below the far boundary."
+      ],
+      "far": [
+        "Задаёт самый дальний включённый Z. Уменьшайте значение, чтобы убрать дальний фон, и оставляйте запас по движению нужного объекта. Граница должна быть больше ближней.",
+        "Sets the farthest included Z. Lower it to remove distant background and allow headroom for the subject’s movement. Keep it above the near boundary."
+      ],
+      "softness": [
+        "Добавляет плавный спад снаружи обеих границ. Ширина задаётся в единицах Z. Например, при интервале 2–6 и переходе 0,5 полная альфа сохраняется на 2–6, а спады занимают 1,5–2 и 6–6,5. Ноль даёт жёсткое отсечение.",
+        "Adds a smooth falloff outside both limits in depth units. With a 2–6 interval and 0.5 softness, full alpha remains from 2 to 6 and the falloffs span 1.5–2 and 6–6.5. Zero produces a hard cutoff."
+      ],
+      "invert": [
+        "Меняет местами выбранные и отброшенные значения среди валидных пикселей. Используйте для выбора всего перед и за выделенным планом. Области без измеренной глубины остаются прозрачными.",
+        "Reverses the selection over valid pixels. Use it to retain everything in front of and behind the selected band. Areas without valid depth stay transparent."
+      ],
+      "auto": [
+        "«Весь диапазон Z» включает все пиксели с валидной глубиной. Снимите флажок или измените границу, чтобы выбирать конкретный план. Инверсия всего валидного диапазона даёт пустую маску.",
+        "Use full Z range selects all valid depth pixels. Clear it or adjust a limit to isolate a particular plane. Inverting the full valid range produces an empty matte."
+      ]
+    }
+  },
+  "combine_mattes": {
+    "intro": [
+      "Принимает две альфы одного футажа, диапазона и оптики. Результат вычисляется покадрово и сохраняет дробные значения на полупрозрачных границах.",
+      "Combines two alpha streams that share footage, frame range and lens coordinates. The operation is evaluated per frame and preserves fractional values at semitransparent edges."
+    ],
+    "tips": [
+      [
+        "Для выделения человека только в ближнем плане подайте объект в A, маску по Z в B и выберите пересечение. Если ветви используют коррекцию оптики, начните обе от одного выхода «Убрать дисторсию».",
+        "To keep a person only in a foreground depth band, feed the person into A, the Z-derived matte into B and select Intersection. When correcting lens distortion, start both branches from the same Undistort output."
+      ]
+    ],
+    "params": {
+      "operation": [
+        "Пересечение умножает A на B. Объединение берёт большее из двух значений. Вычитание даёт A × (1 − B), поэтому основной объект подайте в A, а маску для удаления — в B. При A = 0,8 и B = 0,25 результаты составят 0,2, 0,8 и 0,6 соответственно.",
+        "Intersection multiplies A by B. Union takes the larger value. Subtraction gives A × (1 − B), so connect the subject to A and the holdout to B. With A = 0.8 and B = 0.25, the three results are 0.2, 0.8 and 0.6 respectively."
+      ]
+    }
+  },
+  "invert_matte": {
+    "intro": [
+      "Преобразует каждый пиксель альфы по формуле 1 − A. Белое становится чёрным, чёрное белым, а мягкие границы получают обратную прозрачность.",
+      "Maps each alpha sample to 1 − A. White becomes black, black becomes white and soft edges receive the complementary opacity."
+    ],
+    "tips": [
+      [
+        "Поставьте её после матте объекта, чтобы получить фон вокруг объекта. Для инверсии маски глубины с сохранением прозрачных областей вне покрытия используйте переключатель самой ноды «Диапазон Z».",
+        "Place it after an object matte to select the background around the subject. To invert a depth mask while keeping invalid areas transparent, use the inversion switch inside Z range."
+      ]
+    ],
+    "params": {}
+  },
+  "export_plates": {
+    "intro": [
+      "Записывает цветные кадры подключённой ветки в RGB PNG, по 8 бит на канал, в исходном разрешении. Имя кадра содержит шестизначный индекс на таймлайне проекта с нуля. Файл plates.json хранит FPS, границы и сведения о коррекции оптики.",
+      "Writes the connected footage branch as RGB PNG frames, 8 bits per channel, at source resolution. Each filename uses the six-digit, zero-based project timeline index. plates.json records the frame rate, range and image space."
+    ],
+    "tips": [
+      [
+        "Подключите «Футаж» для исходной последовательности или «Убрать дисторсию» для выправленной. Чтобы получить только часть шота, ограничьте диапазон до экспорта.",
+        "Connect Footage for original plates or Undistort for corrected plates. Place a Frame range upstream to write only part of the shot."
+      ],
+      [
+        "Для диапазона 101–110 первый файл будет 000100.png. В импортёре последовательностей укажите FPS из plates.json, чтобы кадры совпали по времени с экспортированной камерой.",
+        "For shot frames 101–110 the first file is 000100.png. Set the sequence importer to the frame rate in plates.json so that the plates line up with the exported camera."
+      ]
+    ],
+    "params": {}
+  },
+  "png": {
+    "intro": [
+      "Записывает входную альфу как последовательность одноканальных 16-битных PNG. Ноль означает фон, 65535 — полностью непрозрачный объект. Промежуточные значения сохраняют полупрозрачность. Метаданные записываются в matte.json.",
+      "Writes the input alpha as a sequence of single-channel 16-bit PNGs. Zero is background and 65535 is completely opaque. Intermediate values preserve partial opacity. Metadata goes into matte.json."
+    ],
+    "tips": [
+      [
+        "Подключите выход последней операции, которую нужно запечь, например комбинации объектов после доводки. В композиторе используйте яркость этого канала как маску и проверьте один мягкий край на контрастном фоне.",
+        "Connect the last operation you intend to bake, such as a combination of fine-tuned objects. In the compositor, use the grayscale channel as the matte and inspect a soft edge over contrasting footage."
+      ]
+    ],
+    "params": {}
+  },
+  "exr_depth": {
+    "intro": [
+      "Записывает на каждый кадр OpenEXR с линейным каналом Z типа FLOAT и каналом coverage. В валидных пикселях coverage равен 1. Вне покрытия оба канала равны нулю. Единицы Z и границы отображения сохраняются в depth.json.",
+      "Writes one OpenEXR per frame with a linear FLOAT Z channel and a coverage channel. Valid pixels have coverage of 1. Both channels are zero outside coverage. depth.json records the Z units and display limits."
+    ],
+    "tips": [
+      [
+        "В композиторе считывайте канал Z как числовые данные, а coverage используйте для исключения пустых краёв после коррекции объектива. Для порогов и глубины резкости ориентируйтесь на единицы из depth.json.",
+        "Read Z as numerical data in the compositor and use coverage to exclude invalid borders after lens correction. Set depth thresholds and focus distances using the units in depth.json."
+      ],
+      [
+        "Чтобы получить готовую плоскую маску одного плана, используйте другую ветку «Карта глубины → Диапазон Z → PNG 16 бит». EXR нужен, когда требуется менять решение по глубине уже в композиторе.",
+        "To deliver a finished mask for one depth band, use a separate Depth map → Z range → 16-bit PNG branch. Choose EXR when the compositor needs to adjust depth selections afterwards."
+      ]
+    ],
+    "params": {}
+  },
+  "export_camera": {
+    "intro": [
+      "Записывает camera.json с позами, точками, параметрами объектива, частотой и покрытием кадров. Флажки добавляют выбранные форматы. Подключите последнюю нужную версию камеры, чтобы в экспорт вошли привязка и добавленные ориентиры.",
+      "Writes camera.json with poses, points, lens parameters, frame rate and frame coverage. Check the formats to include alongside it. Connect the intended version of the camera so its alignment and added landmarks are included."
+    ],
+    "tips": [
+      [
+        "Перед FBX или BLEND проверьте покрытие в ноде решения. Для записи этих форматов нужны позы на всех кадрах экспортируемого диапазона. При пропусках список кадров остаётся в camera.json, а причина пропуска формата видна в журнале.",
+        "Check coverage in the solve node before exporting FBX or BLEND. These formats require poses on every frame of the export range. With gaps, camera.json lists the affected frames and the log explains the skipped format."
+      ],
+      [
+        "Для точного совмещения CG при заметной дисторсии используйте исправленные кадры с экспортированной камерой. Если в конце нужен вид исходного объектива, отдельно получите карты преобразования нодой «Экспорт STMap».",
+        "For accurate CG registration with visible lens distortion, use corrected plates with the exported camera. If the final must match the original lens, generate the mapping with a separate Export STMaps node."
+      ]
+    ],
+    "params": {
+      "fbx": [
+        "Создаёт camera.fbx с анимированной камерой через Blender. Выберите для передачи решённого движения в другую 3D-программу. При импорте в Fusion задайте Resampling Rate равным FPS шота и сравните начало и конец диапазона.",
+        "Creates camera.fbx with an animated camera through Blender. Use it to transfer the solved motion into another 3D application. When importing in Fusion, set Resampling Rate to the shot frame rate and compare both ends of the range."
+      ],
+      "blend": [
+        "Создаёт camera.blend со сценой и камерой с ключами. Выберите для дальнейшей работы в Blender. Точки и подготовленные примитивы служат ориентирами для размещения объектов. Убедитесь, что подключили ветку с нужной привязкой.",
+        "Creates camera.blend with a scene and a keyed camera. Choose it to continue in Blender. Points and prepared primitives provide references for object placement. Check that the connected branch contains the intended alignment."
+      ],
+      "ae": [
+        "Готовит camera.jsx для запуска в After Effects. Скрипт создаёт композицию с камерой по решённым кадрам. Включите также полную исправленную последовательность, если она должна автоматически подключиться как фон. Импортированный шот и композиция должны иметь одинаковый FPS.",
+        "Generates camera.jsx to run in After Effects. The script builds a composition with a camera from the solved frames. Include a complete corrected sequence if it should be attached automatically as the background. Use matching frame rates for the footage and composition."
+      ],
+      "c4d": [
+        "Добавляет import_cinema4d.py для запуска в Cinema 4D рядом с camera.json. При доступном лицензированном движке приложение также пытается создать camera.c4d. Для передачи перенесите всю папку экспорта с нужными кадрами.",
+        "Adds import_cinema4d.py to run in Cinema 4D alongside camera.json. When a licensed engine is available the application also attempts to create camera.c4d. Transfer the whole export directory along with the required plates."
+      ],
+      "undistort": [
+        "Пишет PNG-последовательность в папку undistorted по калибровке экспортируемой камеры. Выберите, если фон должен совпадать с перспективной 3D-камерой. Кадрам без индивидуальной калибровки помогает единственный общий объектив, если он доступен.",
+        "Writes PNG plates into the undistorted folder using the exported camera calibration. Choose this when the background needs to match the perspective 3D camera. Frames lacking individual calibration can use a shared lens when a single calibration is available."
+      ]
+    }
+  },
+  "export_lens": {
+    "intro": [
+      "Пишет карты undistort и redistort в OpenEXR для доступной калибровки камеры. Они содержат координаты входного изображения для каждого выходного пикселя. Красный канал задаёт U слева направо, зелёный задаёт V снизу вверх.",
+      "Writes undistort and redistort OpenEXR maps for the camera’s available calibration. Each output pixel contains a source-image sampling position. Red holds U from the left and green holds V from the bottom."
+    ],
+    "tips": [
+      [
+        "В начале композиции примените undistort к исходному кадру, разместите CG в выправленном пространстве, затем примените redistort, чтобы вернуть оптику исходника. Загружайте карты как данные без цветовой коррекции.",
+        "Apply undistort to the source plate, composite CG in rectified space, then apply redistort to return to the original lens. Load the maps as data without colour correction."
+      ],
+      [
+        "При нескольких калибровках используйте пару файлов, указанную для кадра в camera.json. При единственной калибровке общая пара подходит для всего соответствующего диапазона.",
+        "With multiple calibrations, use the pair assigned to the frame in camera.json. With one calibration, a shared pair covers its applicable range."
+      ]
+    ],
+    "params": {}
+  },
+  "export_geometry": {
+    "intro": [
+      "Записывает доступную геометрию ветки. При наличии точек камеры или центров совместимых сплатов создаёт цветное облако scene_points.ply, при наличии примитивов камеры — scene_objects.obj. Со входа сплатов копирует gaussian_scene.ply. Перечень записанных файлов находится в geometry.json.",
+      "Writes the geometry available in the branch. Camera points or the centres of matching splats provide a coloured scene_points.ply cloud. Camera primitives produce scene_objects.obj. The splat input is copied to gaussian_scene.ply. geometry.json lists the files written."
+    ],
+    "tips": [
+      [
+        "Для облака центров гауссиан подключите и камеру, и сцену, обученную именно на этом решении. В остальных случаях облако камеры формируется из трекинговых точек. Для передачи только сплатов достаточно входа сплат-сцены.",
+        "For a cloud of Gaussian centres, connect both the camera and the scene trained from that same solve. Otherwise the camera cloud uses its tracking points. To publish just the Gaussian scene, connect the splat input alone."
+      ],
+      [
+        "Привязка камеры применяется к облаку и OBJ. Gaussian PLY копируется в его исходных координатах. При совмещении этих файлов проверьте поля space и сведения о привязке в geometry.json.",
+        "Camera alignment is applied to the cloud and OBJ. The Gaussian PLY is copied in its original coordinates. When using the files together, check the space fields and alignment metadata in geometry.json."
+      ]
+    ],
+    "params": {}
+  },
+  "export_tracks": {
+    "intro": [
+      "Записывает tracks.csv с измерениями ручных 2D-треков на входном диапазоне и tracks.json с описанием. Каждая строка CSV содержит имя и ID трека, кадр, время, FPS, координаты x/y и тип измерения. В таблицу попадают только кадры с измерениями.",
+      "Writes tracks.csv with manual 2D track samples from the input range and tracks.json with metadata. Each CSV row contains the track name and ID, frame, time, FPS, x/y coordinates and sample type. Only frames with measurements appear in the table."
+    ],
+    "tips": [
+      [
+        "Столбец frame считает кадры проекта с единицы, project_index с нуля. Для исходного видео после пересчёта частоты используйте source_frame_index и source_time_seconds, когда они известны. Координаты x_px и y_px относятся к исходному кадру.",
+        "The frame column uses one-based project numbering and project_index starts at zero. After frame-rate conversion, source_frame_index and source_time_seconds refer back to the original video when available. x_px and y_px refer to the original plate."
+      ],
+      [
+        "Значение manual в sample_type отмечает ручное измерение, tracked — автоматически прослеженную позицию. По ним удобно находить участки между ручными исправлениями.",
+        "In sample_type, manual identifies a hand-placed measurement and tracked identifies a tracked position. Use them to find the sections between manual corrections."
+      ]
+    ],
+    "params": {}
+  },
+  "media_file": {
+    "intro": [
+      "Открывает отдельное изображение или видео. Выход можно подать на вход вставки планарного трекера.",
+      "Opens a separate image or video. Feed its output to the insert input of a planar tracker."
+    ],
+    "tips": [],
+    "params": {
+      "path": [
+        "Файл вставки. Для переносимого проекта храните медиа рядом с проектом.",
+        "Media for the insert. Keep it alongside the project when moving it between machines."
+      ]
+    }
+  },
+  "checkerboard": {
+    "intro": [
+      "Создаёт тестовую шахматную сетку для проверки привязки и перспективы.",
+      "Creates a test checkerboard for checking alignment and perspective."
+    ],
+    "tips": [],
+    "params": {
+      "width": [
+        "Ширина выходного изображения.",
+        "Output image width."
+      ],
+      "height": [
+        "Высота выходного изображения.",
+        "Output image height."
+      ],
+      "tile": [
+        "Размер одной клетки.",
+        "Size of one square."
+      ],
+      "animate": [
+        "Добавляет проверочное движение перспективы во времени.",
+        "Adds perspective motion over time for testing."
+      ]
+    }
+  },
+  "planar_tracker": {
+    "intro": [
+      "Отслеживает плоскость по четырём точкам и накладывает на неё изображение или видео.",
+      "Tracks a plane defined by four points and attaches an image or video to it."
+    ],
+    "tips": [
+      [
+        "Углы можно выбрать и перетащить в основном вьюпорте. Начинайте с кадра, на котором видны все четыре точки.",
+        "Pick and drag the corners in the main viewer. Start from a frame with all four points visible."
+      ]
+    ],
+    "params": {
+      "reference": [
+        "Номер опорного кадра в интерфейсе. В автоматическом режиме используется начало диапазона.",
+        "Reference frame number as shown in the UI. Automatic mode uses the start of the range."
+      ],
+      "top_left_x": [
+        "Положение левой верхней точки в процентах от ширины кадра, считая слева.",
+        "Position of the top-left point as a percentage of frame width from the left edge."
+      ],
+      "top_left_y": [
+        "Положение левой верхней точки в процентах от высоты кадра, считая сверху.",
+        "Position of the top-left point as a percentage of frame height from the top edge."
+      ],
+      "top_right_x": [
+        "Положение правой верхней точки в процентах от ширины кадра, считая слева.",
+        "Position of the top-right point as a percentage of frame width from the left edge."
+      ],
+      "top_right_y": [
+        "Положение правой верхней точки в процентах от высоты кадра, считая сверху.",
+        "Position of the top-right point as a percentage of frame height from the top edge."
+      ],
+      "bottom_right_x": [
+        "Положение правой нижней точки в процентах от ширины кадра, считая слева.",
+        "Position of the bottom-right point as a percentage of frame width from the left edge."
+      ],
+      "bottom_right_y": [
+        "Положение правой нижней точки в процентах от высоты кадра, считая сверху.",
+        "Position of the bottom-right point as a percentage of frame height from the top edge."
+      ],
+      "bottom_left_x": [
+        "Положение левой нижней точки в процентах от ширины кадра, считая слева.",
+        "Position of the bottom-left point as a percentage of frame width from the left edge."
+      ],
+      "bottom_left_y": [
+        "Положение левой нижней точки в процентах от высоты кадра, считая сверху.",
+        "Position of the bottom-left point as a percentage of frame height from the top edge."
+      ],
+      "analysis_size": [
+        "Длинная сторона кадра анализа. Увеличьте её для мелких деталей на плоскости.",
+        "Long edge of the analysis frame. Increase it for fine details on the plane."
+      ],
+      "outline": [
+        "Показывает контур и углы отслеживаемой области.",
+        "Shows the tracked area outline and corners."
+      ]
+    }
+  },
+  "reconstruct_mesh": {
+    "intro": [
+      "Восстанавливает полигональную поверхность из сплатов и показывает результат в 3D-вьюпорте.",
+      "Reconstructs a polygon surface from splats and shows it in the 3D viewer."
+    ],
+    "tips": [],
+    "params": {
+      "max_frames": [
+        "Максимум ракурсов, используемых для сведения глубины.",
+        "Maximum number of views used for depth fusion."
+      ],
+      "max_side": [
+        "Длинная сторона ракурса для оценки глубины.",
+        "Long edge of the view used to estimate depth."
+      ],
+      "voxel_size": [
+        "Шаг сетки в единицах сцены. Ноль подбирает размер автоматически.",
+        "Grid spacing in scene units. Zero estimates it automatically."
+      ],
+      "min_alpha": [
+        "Минимальное покрытие для принятия точки глубины при сведении Open3D.",
+        "Minimum coverage required to accept a depth sample during Open3D fusion."
+      ],
+      "cleanup": [
+        "Степень очистки поверхности от мелких отдельных фрагментов.",
+        "How aggressively to remove small disconnected surface fragments."
+      ],
+      "texture_size": [
+        "Сторона атласа для дополнительного экспорта OBJ с текстурой.",
+        "Atlas side length for the optional textured OBJ export."
+      ]
+    }
+  },
+  "sam31_matte": {
+    "intro": [
+      "Строит отдельную видеомаску на SAM 3.1. Для расчёта нужны доступ к весам и установка SAM 3.1.",
+      "Creates an independent video matte with SAM 3.1. Requires its optional runtime and access to the weights."
+    ],
+    "tips": [],
+    "params": {
+      "object_id": [
+        "Объект проекта, для которого задаются подсказки и сохраняется маска.",
+        "Project object that owns the prompts and stores the matte."
+      ],
+      "text_prompt": [
+        "Описание объекта для поиска по тексту.",
+        "Object description for text-based prompting."
+      ],
+      "refine": [
+        "Уточняет край маски по исходному изображению.",
+        "Refines the matte edge using the source image."
+      ],
+      "edge_width": [
+        "Ширина области около контура для уточнения.",
+        "Width of the region refined around the contour."
+      ]
+    }
+  },
+  "rvm_matte": {
+    "intro": [
+      "Строит мягкую маску человека в видеопоследовательности с помощью MobileNetV3.",
+      "Builds a soft human matte through a video sequence using MobileNetV3."
+    ],
+    "tips": [],
+    "params": {
+      "device": [
+        "Авто использует CUDA при доступности и CPU в остальных случаях.",
+        "Auto uses CUDA when available and CPU otherwise."
+      ],
+      "downsample_ratio": [
+        "Доля исходного разрешения для анализа. Авто подбирает её по размеру кадра.",
+        "Fraction of source resolution used for analysis. Auto derives it from the frame size."
+      ]
+    }
+  },
+  "splat_depth": {
+    "intro": [
+      "Строит Z и альфа-покрытие по сцене сплатов и решённой камере для предпросмотра и композитинга.",
+      "Renders Z and alpha coverage from a splat scene and solved camera for preview and compositing."
+    ],
+    "tips": [],
+    "params": {
+      "devices": [
+        "Устройства для расчёта ракурсов на поддерживаемом движке.",
+        "Devices used to render views on a compatible backend."
+      ],
+      "depth_filter": [
+        "Поверхностный режим фильтрует глубину по покрытию и локальной согласованности.",
+        "Surface mode filters depth by coverage and local consistency."
+      ],
+      "use_shot_mask": [
+        "Учитывает доступную маску трекинга при фильтрации Z.",
+        "Uses an available tracking matte when filtering Z."
+      ]
+    }
+  },
+  "export_splat_passes": {
+    "intro": [
+      "Пишет OpenEXR с RGB, A, Z, покрытием, нормалями, позициями и доступными каналами признаков.",
+      "Writes OpenEXR with RGB, A, Z, coverage, normals, positions and any supplied feature channels."
+    ],
+    "tips": [],
+    "params": {
+      "max_side": [
+        "Длинная сторона результата. Авто сохраняет разрешение шота.",
+        "Long edge of the output. Auto uses the shot resolution."
+      ],
+      "devices": [
+        "Устройства для расчёта ракурсов на поддерживаемом движке.",
+        "Devices used to render views on a compatible backend."
+      ],
+      "depth_filter": [
+        "Поверхностный режим фильтрует глубину по покрытию и локальной согласованности.",
+        "Surface mode filters depth by coverage and local consistency."
+      ],
+      "use_shot_mask": [
+        "Учитывает доступную маску трекинга при фильтрации Z.",
+        "Uses an available tracking matte when filtering Z."
+      ],
+      "features": [
+        "Необязательный NPZ с атрибутами каждой гауссианы для дополнительных каналов.",
+        "Optional NPZ of per-Gaussian attributes for additional channels."
+      ]
+    }
+  },
+  "crop": {
+    "intro": [
+      "Вырезает прямоугольную область из изображения или последовательности.",
+      "Extracts a rectangular region from an image or sequence."
+    ],
+    "tips": [],
+    "params": {
+      "x": [
+        "Отступ слева до начала области.",
+        "Distance from the left edge to the crop origin."
+      ],
+      "y": [
+        "Отступ сверху до начала области.",
+        "Distance from the top edge to the crop origin."
+      ],
+      "width": [
+        "Ширина области. Ноль обрезает до правой границы кадра.",
+        "Crop width. Zero extends to the right frame edge."
+      ],
+      "height": [
+        "Высота области. Ноль обрезает до нижней границы кадра.",
+        "Crop height. Zero extends to the bottom frame edge."
+      ]
+    }
+  },
+  "resize": {
+    "intro": [
+      "Меняет разрешение изображения или видеопоследовательности.",
+      "Changes the resolution of an image or video sequence."
+    ],
+    "tips": [],
+    "params": {
+      "width": [
+        "Новая ширина. При нуле и заданной высоте сохраняет пропорции.",
+        "New width. Zero with a fixed height preserves the aspect ratio."
+      ],
+      "height": [
+        "Новая высота. При нуле и заданной ширине сохраняет пропорции.",
+        "New height. Zero with a fixed width preserves the aspect ratio."
+      ],
+      "filter": [
+        "Интерполяция при изменении размера.",
+        "Interpolation used for resizing."
+      ]
+    }
+  }
+}

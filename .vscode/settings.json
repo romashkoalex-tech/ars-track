@@ -1,0 +1,16 @@
+{
+    "python.defaultInterpreterPath": "${workspaceFolder}/.runtime/venv",
+    "python.testing.unittestEnabled": true,
+    "python.testing.pytestEnabled": false,
+    "python.testing.unittestArgs": ["-v", "-s", "tests", "-p", "test_*.py"],
+    "files.watcherExclude": {
+        "**/.runtime/**": true,
+        "**/backups/**": true,
+        "**/dist/**": true,
+        "**/output/**": true,
+        "**/projects/**": true,
+        "**/rust-app/**": true,
+        "**/sites/**": true,
+        "**/tmp/**": true
+    }
+}
